@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Cart - FreshMart</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 0; }
+    header {
+      background: #27ae60;
+      padding: 15px 20px;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header a { color: white; text-decoration: none; margin-left: 10px; }
+    h1 { text-align: center; padding: 20px; }
+    .cart-container {
+      max-width: 850px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #ccc;
+      padding: 10px 0;
+    }
+    .cart-item img { width: 60px; height: 60px; border-radius: 8px; }
+    .cart-item button {
+      padding: 6px 12px;
+      border: none;
+      background: #e74c3c;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .total {
+      text-align: right;
+      font-size: 18px;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+    .empty {
+      text-align: center;
+      font-size: 18px;
+      color: #555;
+      padding: 20px;
+    }
+    .cart-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 25px;
+    }
+    .cart-actions button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      color: white;
+    }
+    .continue-btn { background: #27ae60; }
+    .checkout-btn { background: #2980b9; }
+    .checkout-btn:disabled { background: #888; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+  <!-- ✅ HEADER -->
+  <header>
+    <div><strong>FreshMart</strong></div>
+    <div>
+      <a href="index.html">🏠 Home</a>
+      <a href="cart.html">🛒 Cart (<span id="cart-count">0</span>)</a>
+    </div>
+  </header>
+
+  <h1>Your Shopping Cart</h1>
+
+  <!-- ✅ CART ITEMS CONTAINER -->
+  <div class="cart-container" id="cart-container">
+    <!-- Items will load here -->
+  </div>
+
+  <script>
+    const cartContainer = document.getElementById("cart-container");
+    const cartCount = document.getElementById("cart-count");
+    let cart = JSON.parse(localStorage.getItem("cartItems")) || [];
+    cartCount.textContent = cart.length;
+
+    function loadCart() {
+      cartContainer.innerHTML = "";
+
+      if (cart.length === 0) {
+        cartContainer.innerHTML = "<p class='empty'>Your cart is empty 🛒</p>";
+        return;
+      }
+
+      let total = 0;
+
+      cart.forEach((item, index) => {
+        total += item.price;
+        const div = document.createElement("div");
+        div.className = "cart-item";
+        div.innerHTML = `
+          <img src="${item.img}" alt="${item.name}">
+          <span>${item.name} - ₹${item.price}</span>
+          <button onclick="removeItem(${index})">Remove</button>
+        `;
+        cartContainer.appendChild(div);
+      });
+
+      // ✅ Total Price
+      const totalDiv = document.createElement("div");
+      totalDiv.className = "total";
+      totalDiv.textContent = "Total: ₹" + total;
+      cartContainer.appendChild(totalDiv);
+
+      // ✅ Action Buttons
+      const actions = document.createElement("div");
+      actions.className = "cart-actions";
+      actions.innerHTML = `
+        <button class="continue-btn" onclick="continueShopping()">⬅️ Continue Shopping</button>
+        <button class="checkout-btn" onclick="checkout()" ${cart.length === 0 ? 'disabled' : ''}>💳 Checkout</button>
+      `;
+      cartContainer.appendChild(actions);
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      localStorage.setItem("cartItems", JSON.stringify(cart));
+      cartCount.textContent = cart.length;
+      loadCart();
+    }
+
+    function continueShopping() {
+      // Go back to home page
+      window.location.href = "index.html";
+    }
+
+    function checkout() {
+      alert("🛍️ Thank you for shopping with FreshMart!\n(This is a demo checkout)");
+      localStorage.removeItem("cartItems");
+      cart = [];
+      cartCount.textContent = 0;
+      loadCart();
+    }
+
+    loadCart();
+  </script>
+</body>
+</html>
